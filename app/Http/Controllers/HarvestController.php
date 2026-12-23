@@ -48,7 +48,7 @@ class HarvestController extends Controller
         $yield = round($harvest->quantity_kg / $parcel->tree_count, 2);
 
         return redirect()->route('harvests.index')
-            ->with('success', 'Berba je sačuvana. Prinos po stablu: ' . $yield . ' kg.');
+            ->with('success', 'Berba je sačuvana. Prinos po stablu: '.$yield.' kg.');
     }
 
     public function show(Harvest $harvest): View

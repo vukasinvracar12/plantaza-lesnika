@@ -20,7 +20,7 @@ class AuthController extends Controller
         $user = User::where('email', $request->email)->first();
 
         // provera da korisnik postoji i da je lozinka tacna
-        if (!$user || !Hash::check($request->password, $user->password)) {
+        if (! $user || ! Hash::check($request->password, $user->password)) {
             return response()->json(['message' => 'Pogrešan email ili lozinka.'], 401);
         }
 
