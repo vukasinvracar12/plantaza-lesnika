@@ -1,0 +1,59 @@
+main {
+    max-width: 900px;
+    margin: 20px auto;
+    padding: 0 20px;
+}
+
+main h1 {
+    font-size: 26px;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+main table {
+    border-collapse: collapse;
+    width: 100%;
+    margin-top: 15px;
+    background: white;
+}
+
+main th,
+main td {
+    border: 1px solid #cccccc;
+    padding: 8px;
+    text-align: left;
+}
+
+main th {
+    background: #e5e7eb;
+}
+
+main label {
+    font-weight: bold;
+}
+
+main input,
+main select {
+    border: 1px solid #999999;
+    padding: 6px;
+    width: 300px;
+    margin-top: 4px;
+}
+
+main button {
+    background: #2e7d32;
+    color: white;
+    padding: 8px 16px;
+    border: none;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+main button:hover {
+    background: #1b5e20;
+}
+
+main a {
+    color: #2e7d32;
+    text-decoration: underline;
+}
