@@ -1,0 +1,59 @@
+created:
+    - app/Http/Controllers/ParcelController.php
+    - app/Http/Controllers/ExpenseCategoryController.php
+    - app/Http/Controllers/ExpenseController.php
+    - app/Http/Controllers/HarvestController.php
+    - app/Http/Controllers/WorkLogController.php
+    - database/factories/ParcelFactory.php
+    - database/factories/ExpenseCategoryFactory.php
+    - database/factories/ExpenseFactory.php
+    - database/factories/HarvestFactory.php
+    - database/factories/WorkLogFactory.php
+    - database/migrations/2026_12_23_093046_create_parcels_table.php
+    - database/migrations/2026_12_23_093047_create_expense_categories_table.php
+    - database/migrations/2026_12_23_093048_create_expenses_table.php
+    - database/migrations/2026_12_23_093049_create_harvests_table.php
+    - database/migrations/2026_12_23_093050_create_work_logs_table.php
+    - app/Models/Parcel.php
+    - app/Models/ExpenseCategory.php
+    - app/Models/Expense.php
+    - app/Models/Harvest.php
+    - app/Models/WorkLog.php
+    - app/Http/Requests/ParcelStoreRequest.php
+    - app/Http/Requests/ParcelUpdateRequest.php
+    - app/Http/Requests/ExpenseCategoryStoreRequest.php
+    - app/Http/Requests/ExpenseCategoryUpdateRequest.php
+    - app/Http/Requests/ExpenseStoreRequest.php
+    - app/Http/Requests/ExpenseUpdateRequest.php
+    - app/Http/Requests/HarvestStoreRequest.php
+    - app/Http/Requests/HarvestUpdateRequest.php
+    - app/Http/Requests/WorkLogStoreRequest.php
+    - app/Http/Requests/WorkLogUpdateRequest.php
+    - resources/views/parcel/index.blade.php
+    - resources/views/parcel/create.blade.php
+    - resources/views/parcel/show.blade.php
+    - resources/views/parcel/edit.blade.php
+    - resources/views/expenseCategory/index.blade.php
+    - resources/views/expenseCategory/create.blade.php
+    - resources/views/expenseCategory/show.blade.php
+    - resources/views/expenseCategory/edit.blade.php
+    - resources/views/expense/index.blade.php
+    - resources/views/expense/create.blade.php
+    - resources/views/expense/show.blade.php
+    - resources/views/expense/edit.blade.php
+    - resources/views/harvest/index.blade.php
+    - resources/views/harvest/create.blade.php
+    - resources/views/harvest/show.blade.php
+    - resources/views/harvest/edit.blade.php
+    - resources/views/workLog/index.blade.php
+    - resources/views/workLog/create.blade.php
+    - resources/views/workLog/show.blade.php
+    - resources/views/workLog/edit.blade.php
+updated:
+    - routes/web.php
+models:
+    Parcel: { name: 'string:100', area_ha: 'decimal:8,2', tree_count: integer, relationships: { hasMany: 'Harvest, WorkLog' } }
+    ExpenseCategory: { name: 'string:100', relationships: { hasMany: Expense } }
+    Expense: { expense_date: date, amount: 'decimal:10,2', description: 'string:255 nullable', status: 'string:20 default:unet', expense_category_id: 'id foreign', user_id: 'id foreign' }
+    Harvest: { harvest_date: date, quantity_kg: 'decimal:10,2', parcel_id: 'id foreign', user_id: 'id foreign' }
+    WorkLog: { work_date: date, work_type: 'string:100', description: 'string:255 nullable', parcel_id: 'id foreign', user_id: 'id foreign' }

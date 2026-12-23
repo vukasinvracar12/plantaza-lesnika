@@ -1,0 +1,45 @@
+models:
+  Parcel:
+    name: string:100
+    area_ha: decimal:8,2
+    tree_count: integer
+    relationships:
+      hasMany: Harvest, WorkLog
+
+  ExpenseCategory:
+    name: string:100
+    relationships:
+      hasMany: Expense
+
+  Expense:
+    expense_date: date
+    amount: decimal:10,2
+    description: string:255 nullable
+    status: string:20 default:unet
+    expense_category_id: id foreign
+    user_id: id foreign
+
+  Harvest:
+    harvest_date: date
+    quantity_kg: decimal:10,2
+    parcel_id: id foreign
+    user_id: id foreign
+
+  WorkLog:
+    work_date: date
+    work_type: string:100
+    description: string:255 nullable
+    parcel_id: id foreign
+    user_id: id foreign
+
+controllers:
+  Parcel:
+    resource
+  ExpenseCategory:
+    resource
+  Expense:
+    resource
+  Harvest:
+    resource
+  WorkLog:
+    resource
