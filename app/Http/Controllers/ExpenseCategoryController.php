@@ -9,8 +9,18 @@ use Illuminate\View\View;
 
 class ExpenseCategoryController extends Controller
 {
+    // samo vlasnik sme da radi sa kategorijama, radnik dobija gresku 403
+    private function samoVlasnik(): void
+    {
+        if (request()->user()->role != 'vlasnik') {
+            abort(403);
+        }
+    }
+
     public function index(): View
     {
+        $this->samoVlasnik();
+
         return view('expenseCategory.index', [
             'categories' => ExpenseCategory::orderBy('name')->get(),
         ]);
@@ -18,11 +28,15 @@ class ExpenseCategoryController extends Controller
 
     public function create(): View
     {
+        $this->samoVlasnik();
+
         return view('expenseCategory.create');
     }
 
     public function store(Request $request): RedirectResponse
     {
+        $this->samoVlasnik();
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
         ], [
@@ -37,6 +51,8 @@ class ExpenseCategoryController extends Controller
 
     public function show(ExpenseCategory $expenseCategory): View
     {
+        $this->samoVlasnik();
+
         return view('expenseCategory.show', [
             'expenseCategory' => $expenseCategory,
         ]);
@@ -44,6 +60,8 @@ class ExpenseCategoryController extends Controller
 
     public function edit(ExpenseCategory $expenseCategory): View
     {
+        $this->samoVlasnik();
+
         return view('expenseCategory.edit', [
             'expenseCategory' => $expenseCategory,
         ]);
@@ -51,6 +69,8 @@ class ExpenseCategoryController extends Controller
 
     public function update(Request $request, ExpenseCategory $expenseCategory): RedirectResponse
     {
+        $this->samoVlasnik();
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
         ], [
@@ -65,6 +85,8 @@ class ExpenseCategoryController extends Controller
 
     public function destroy(ExpenseCategory $expenseCategory): RedirectResponse
     {
+        $this->samoVlasnik();
+
         $expenseCategory->delete();
 
         return redirect()->route('expense-categories.index')
