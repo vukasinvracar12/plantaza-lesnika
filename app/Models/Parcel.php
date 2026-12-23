@@ -10,22 +10,12 @@ class Parcel extends Model
 {
     use HasFactory;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array
-     */
     protected $fillable = [
         'name',
         'area_ha',
         'tree_count',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
@@ -42,5 +32,15 @@ class Parcel extends Model
     public function workLogs(): HasMany
     {
         return $this->hasMany(WorkLog::class);
+    }
+
+    // ukupna ubrana količina na parceli podeljena brojem stabala
+    public function yieldPerTree(): float
+    {
+        if ($this->tree_count == 0) {
+            return 0;
+        }
+
+        return round($this->harvests()->sum('quantity_kg') / $this->tree_count, 2);
     }
 }

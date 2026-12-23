@@ -6,24 +6,27 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class HarvestStoreRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     */
     public function rules(): array
     {
         return [
-            'harvest_date' => ['required', 'date'],
-            'quantity_kg' => ['required', 'numeric', 'between:-99999999.99,99999999.99'],
             'parcel_id' => ['required', 'integer', 'exists:parcels,id'],
-            'user_id' => ['required', 'integer', 'exists:users,id'],
+            'harvest_date' => ['required', 'date'],
+            'quantity_kg' => ['required', 'numeric', 'gt:0', 'max:99999999.99'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'parcel_id.required' => 'Izaberite parcelu.',
+            'harvest_date.required' => 'Unesite datum berbe.',
+            'quantity_kg.required' => 'Unesite ubranu količinu.',
+            'quantity_kg.gt' => 'Količina mora biti veća od 0.',
         ];
     }
 }
