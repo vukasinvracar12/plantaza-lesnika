@@ -2,8 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\WorkLogStoreRequest;
-use App\Http\Requests\WorkLogUpdateRequest;
+use App\Models\Parcel;
 use App\Models\WorkLog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -11,56 +10,89 @@ use Illuminate\View\View;
 
 class WorkLogController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request): View
     {
-        $workLogs = WorkLog::all();
+        $user = $request->user();
+
+        // radnik vidi samo svoje radove, vlasnik vidi sve
+        if ($user->role == 'radnik') {
+            $workLogs = WorkLog::where('user_id', $user->id)->orderBy('work_date', 'desc')->get();
+        } else {
+            $workLogs = WorkLog::orderBy('work_date', 'desc')->get();
+        }
 
         return view('workLog.index', [
             'workLogs' => $workLogs,
         ]);
     }
 
-    public function create(Request $request): Response
+    public function create(): View
     {
-        return view('workLog.create');
+        return view('workLog.create', [
+            'parcels' => Parcel::orderBy('name')->get(),
+        ]);
     }
 
-    public function store(WorkLogStoreRequest $request): Response
+    public function store(Request $request): RedirectResponse
     {
-        $workLog = WorkLog::create($request->validated());
+        $data = $request->validate([
+            'parcel_id' => ['required', 'integer', 'exists:parcels,id'],
+            'work_date' => ['required', 'date'],
+            'work_type' => ['required', 'string', 'max:100'],
+            'description' => ['nullable', 'string', 'max:255'],
+        ], [
+            'parcel_id.required' => 'Izaberite parcelu.',
+            'work_date.required' => 'Unesite datum.',
+            'work_type.required' => 'Unesite vrstu rada.',
+        ]);
 
-        $request->session()->flash('workLog.id', $workLog->id);
+        $data['user_id'] = $request->user()->id;
 
-        return redirect()->route('workLogs.index');
+        WorkLog::create($data);
+
+        return redirect()->route('work-logs.index')
+            ->with('success', 'Rad je sačuvan.');
     }
 
-    public function show(Request $request, WorkLog $workLog): Response
+    public function show(WorkLog $workLog): View
     {
         return view('workLog.show', [
             'workLog' => $workLog,
         ]);
     }
 
-    public function edit(Request $request, WorkLog $workLog): Response
+    public function edit(WorkLog $workLog): View
     {
         return view('workLog.edit', [
             'workLog' => $workLog,
+            'parcels' => Parcel::orderBy('name')->get(),
         ]);
     }
 
-    public function update(WorkLogUpdateRequest $request, WorkLog $workLog): Response
+    public function update(Request $request, WorkLog $workLog): RedirectResponse
     {
-        $workLog->update($request->validated());
+        $data = $request->validate([
+            'parcel_id' => ['required', 'integer', 'exists:parcels,id'],
+            'work_date' => ['required', 'date'],
+            'work_type' => ['required', 'string', 'max:100'],
+            'description' => ['nullable', 'string', 'max:255'],
+        ], [
+            'parcel_id.required' => 'Izaberite parcelu.',
+            'work_date.required' => 'Unesite datum.',
+            'work_type.required' => 'Unesite vrstu rada.',
+        ]);
 
-        $request->session()->flash('workLog.id', $workLog->id);
+        $workLog->update($data);
 
-        return redirect()->route('workLogs.index');
+        return redirect()->route('work-logs.index')
+            ->with('success', 'Rad je izmenjen.');
     }
 
-    public function destroy(Request $request, WorkLog $workLog): Response
+    public function destroy(WorkLog $workLog): RedirectResponse
     {
         $workLog->delete();
 
-        return redirect()->route('workLogs.index');
+        return redirect()->route('work-logs.index')
+            ->with('success', 'Rad je obrisan.');
     }
 }

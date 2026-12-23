@@ -2,8 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\ExpenseCategoryStoreRequest;
-use App\Http\Requests\ExpenseCategoryUpdateRequest;
 use App\Models\ExpenseCategory;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -11,56 +9,65 @@ use Illuminate\View\View;
 
 class ExpenseCategoryController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(): View
     {
-        $expenseCategories = ExpenseCategory::all();
-
         return view('expenseCategory.index', [
-            'expenseCategories' => $expenseCategories,
+            'categories' => ExpenseCategory::orderBy('name')->get(),
         ]);
     }
 
-    public function create(Request $request): Response
+    public function create(): View
     {
         return view('expenseCategory.create');
     }
 
-    public function store(ExpenseCategoryStoreRequest $request): Response
+    public function store(Request $request): RedirectResponse
     {
-        $expenseCategory = ExpenseCategory::create($request->validated());
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:100'],
+        ], [
+            'name.required' => 'Unesite naziv kategorije.',
+        ]);
 
-        $request->session()->flash('expenseCategory.id', $expenseCategory->id);
+        ExpenseCategory::create($data);
 
-        return redirect()->route('expenseCategories.index');
+        return redirect()->route('expense-categories.index')
+            ->with('success', 'Kategorija je sačuvana.');
     }
 
-    public function show(Request $request, ExpenseCategory $expenseCategory): Response
+    public function show(ExpenseCategory $expenseCategory): View
     {
         return view('expenseCategory.show', [
             'expenseCategory' => $expenseCategory,
         ]);
     }
 
-    public function edit(Request $request, ExpenseCategory $expenseCategory): Response
+    public function edit(ExpenseCategory $expenseCategory): View
     {
         return view('expenseCategory.edit', [
             'expenseCategory' => $expenseCategory,
         ]);
     }
 
-    public function update(ExpenseCategoryUpdateRequest $request, ExpenseCategory $expenseCategory): Response
+    public function update(Request $request, ExpenseCategory $expenseCategory): RedirectResponse
     {
-        $expenseCategory->update($request->validated());
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:100'],
+        ], [
+            'name.required' => 'Unesite naziv kategorije.',
+        ]);
 
-        $request->session()->flash('expenseCategory.id', $expenseCategory->id);
+        $expenseCategory->update($data);
 
-        return redirect()->route('expenseCategories.index');
+        return redirect()->route('expense-categories.index')
+            ->with('success', 'Kategorija je izmenjena.');
     }
 
-    public function destroy(Request $request, ExpenseCategory $expenseCategory): Response
+    public function destroy(ExpenseCategory $expenseCategory): RedirectResponse
     {
         $expenseCategory->delete();
 
-        return redirect()->route('expenseCategories.index');
+        return redirect()->route('expense-categories.index')
+            ->with('success', 'Kategorija je obrisana.');
     }
 }

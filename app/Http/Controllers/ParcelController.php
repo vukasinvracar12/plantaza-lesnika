@@ -2,8 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\ParcelStoreRequest;
-use App\Http\Requests\ParcelUpdateRequest;
 use App\Models\Parcel;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -11,56 +9,73 @@ use Illuminate\View\View;
 
 class ParcelController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(): View
     {
-        $parcels = Parcel::all();
-
         return view('parcel.index', [
-            'parcels' => $parcels,
+            'parcels' => Parcel::orderBy('name')->get(),
         ]);
     }
 
-    public function create(Request $request): Response
+    public function create(): View
     {
         return view('parcel.create');
     }
 
-    public function store(ParcelStoreRequest $request): Response
+    public function store(Request $request): RedirectResponse
     {
-        $parcel = Parcel::create($request->validated());
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'area_ha' => ['required', 'numeric', 'gt:0'],
+            'tree_count' => ['required', 'integer', 'min:1'],
+        ], [
+            'name.required' => 'Unesite naziv parcele.',
+            'area_ha.gt' => 'Površina mora biti veća od 0.',
+            'tree_count.min' => 'Broj stabala mora biti najmanje 1.',
+        ]);
 
-        $request->session()->flash('parcel.id', $parcel->id);
+        Parcel::create($data);
 
-        return redirect()->route('parcels.index');
+        return redirect()->route('parcels.index')
+            ->with('success', 'Parcela je sačuvana.');
     }
 
-    public function show(Request $request, Parcel $parcel): Response
+    public function show(Parcel $parcel): View
     {
         return view('parcel.show', [
             'parcel' => $parcel,
         ]);
     }
 
-    public function edit(Request $request, Parcel $parcel): Response
+    public function edit(Parcel $parcel): View
     {
         return view('parcel.edit', [
             'parcel' => $parcel,
         ]);
     }
 
-    public function update(ParcelUpdateRequest $request, Parcel $parcel): Response
+    public function update(Request $request, Parcel $parcel): RedirectResponse
     {
-        $parcel->update($request->validated());
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'area_ha' => ['required', 'numeric', 'gt:0'],
+            'tree_count' => ['required', 'integer', 'min:1'],
+        ], [
+            'name.required' => 'Unesite naziv parcele.',
+            'area_ha.gt' => 'Površina mora biti veća od 0.',
+            'tree_count.min' => 'Broj stabala mora biti najmanje 1.',
+        ]);
 
-        $request->session()->flash('parcel.id', $parcel->id);
+        $parcel->update($data);
 
-        return redirect()->route('parcels.index');
+        return redirect()->route('parcels.index')
+            ->with('success', 'Parcela je izmenjena.');
     }
 
-    public function destroy(Request $request, Parcel $parcel): Response
+    public function destroy(Parcel $parcel): RedirectResponse
     {
         $parcel->delete();
 
-        return redirect()->route('parcels.index');
+        return redirect()->route('parcels.index')
+            ->with('success', 'Parcela je obrisana.');
     }
 }
