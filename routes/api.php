@@ -14,5 +14,5 @@ Route::middleware('auth:sanctum')->group(function () {
         return $request->user();
     });
 
-    Route::apiResource('expenses', ExpenseController::class);
+    Route::apiResource('expenses', ExpenseController::class)->names('api.expenses');
 });
