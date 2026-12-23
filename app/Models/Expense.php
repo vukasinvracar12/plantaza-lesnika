@@ -10,11 +10,6 @@ class Expense extends Model
 {
     use HasFactory;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array
-     */
     protected $fillable = [
         'expense_date',
         'amount',
@@ -24,11 +19,6 @@ class Expense extends Model
         'user_id',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
@@ -48,5 +38,17 @@ class Expense extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    // iznos troška podeljen na broj vlasnika
+    public function sharePerOwner(): float
+    {
+        $ownerCount = User::where('role', 'vlasnik')->count();
+
+        if ($ownerCount == 0) {
+            return 0;
+        }
+
+        return round($this->amount / $ownerCount, 2);
     }
 }

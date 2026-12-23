@@ -5,62 +5,67 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ExpenseStoreRequest;
 use App\Http\Requests\ExpenseUpdateRequest;
 use App\Models\Expense;
+use App\Models\ExpenseCategory;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class ExpenseController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(): View
     {
-        $expenses = Expense::all();
+        $expenses = Expense::orderBy('expense_date', 'desc')->get();
 
         return view('expense.index', [
             'expenses' => $expenses,
         ]);
     }
 
-    public function create(Request $request): Response
+    public function create(): View
     {
-        return view('expense.create');
+        return view('expense.create', [
+            'categories' => ExpenseCategory::orderBy('name')->get(),
+            'users' => User::orderBy('name')->get(),
+        ]);
     }
 
-    public function store(ExpenseStoreRequest $request): Response
+    public function store(ExpenseStoreRequest $request): RedirectResponse
     {
-        $expense = Expense::create($request->validated());
+        Expense::create($request->validated());
 
-        $request->session()->flash('expense.id', $expense->id);
-
-        return redirect()->route('expenses.index');
+        return redirect()->route('expenses.index')
+            ->with('success', 'Trošak je sačuvan.');
     }
 
-    public function show(Request $request, Expense $expense): Response
+    public function show(Expense $expense): View
     {
         return view('expense.show', [
             'expense' => $expense,
         ]);
     }
 
-    public function edit(Request $request, Expense $expense): Response
+    public function edit(Expense $expense): View
     {
         return view('expense.edit', [
             'expense' => $expense,
+            'categories' => ExpenseCategory::orderBy('name')->get(),
+            'users' => User::orderBy('name')->get(),
         ]);
     }
 
-    public function update(ExpenseUpdateRequest $request, Expense $expense): Response
+    public function update(ExpenseUpdateRequest $request, Expense $expense): RedirectResponse
     {
         $expense->update($request->validated());
 
-        $request->session()->flash('expense.id', $expense->id);
-
-        return redirect()->route('expenses.index');
+        return redirect()->route('expenses.index')
+            ->with('success', 'Trošak je izmenjen.');
     }
 
-    public function destroy(Request $request, Expense $expense): Response
+    public function destroy(Expense $expense): RedirectResponse
     {
         $expense->delete();
 
-        return redirect()->route('expenses.index');
+        return redirect()->route('expenses.index')
+            ->with('success', 'Trošak je obrisan.');
     }
 }
