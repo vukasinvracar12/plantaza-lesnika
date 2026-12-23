@@ -1,66 +1,138 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Evidencija plantaže lešnika
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Ovo je moj projekat iz predmeta Uvod u softversko inženjerstvo (Vukašin Vračar, IT 20/2024).
 
-## About Laravel
+Aplikacija je napravljena za plantažu lešnika koju zajedno drži više vlasnika. Do sada se sve vodilo na papiru, pa ovde može da se vodi na jednom mestu:
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- troškovi i kategorije troškova (đubrivo, gorivo, oprema...),
+- berba po parcelama, uz računanje prinosa po stablu,
+- obračun troškova među vlasnicima, da se vidi ko kome koliko duguje, i potvrda obračuna,
+- radovi na parcelama (orezivanje, prskanje...).
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Korisnici mogu biti vlasnik ili radnik. Vlasnik vidi sve, a radnik samo unosi berbe i radove. Postoji i mali REST API za troškove.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Šta treba da bude instalirano
 
-## Learning Laravel
+| Alat | Verzija sa kojom sam radio |
+|---|---|
+| XAMPP (MySQL/MariaDB) | MySQL mora da bude pokrenut |
+| PHP | 8.2.12 (treba najmanje 8.2) |
+| Composer | 2.10.1 |
+| Node.js | 26.3.0 (na GitHub CI-ju se koristi 22) |
+| npm | 11.16.0 |
+| Git | 2.55 |
+| Laravel | 12 |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Kako se preuzima projekat
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+```
+git clone https://github.com/vukasinvracar12/plantaza-lesnika.git
+cd plantaza-lesnika
+```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Instalacija paketa
 
-## Laravel Sponsors
+```
+composer install
+npm install
+```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Podešavanje .env fajla
 
-### Premium Partners
+Prvo se napravi .env od primera i generiše ključ:
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+```
+copy .env.example .env
+php artisan key:generate
+```
 
-## Contributing
+Posle toga otvori `.env` i podesi bazu ovako (MySQL u XAMPP-u mora da radi):
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```
+DB_CONNECTION=mariadb
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=plantaza
+DB_USERNAME=root
+DB_PASSWORD=
+```
 
-## Code of Conduct
+## Baza i početni podaci
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```
+php artisan migrate
+php artisan db:seed
+```
 
-## Security Vulnerabilities
+Ako baza `plantaza` ne postoji, `migrate` pita da li da je napravi, treba odgovoriti sa Yes. Seeder ubacuje korisnike, kategorije troškova, parcele i nekoliko troškova.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Frontend
 
-## License
+```
+npm run build
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Pokretanje i zaustavljanje
+
+```
+php artisan serve
+```
+
+Aplikacija se onda otvara na http://127.0.0.1:8000
+
+Za zaustavljanje se u istom prozoru pritisne Ctrl+C.
+
+## Korisnici za prijavu
+
+Svi imaju lozinku `password123`.
+
+| Korisnik | Email | Uloga |
+|---|---|---|
+| Marko Ilić | marko@plantaza.test | vlasnik |
+| Dragan Petrović | dragan@plantaza.test | vlasnik |
+| Jovana Nikolić | jovana@plantaza.test | radnik |
+
+## Testovi
+
+Svi testovi odjednom:
+
+```
+php artisan test
+```
+
+Samo jedan test (po nazivu klase):
+
+```
+php artisan test --filter=ExpenseTest
+```
+
+Testovi rade na SQLite bazi u memoriji, tako da ne diraju pravu bazu. Provera stila koda (Pint):
+
+```
+vendor/bin/pint --test
+```
+
+## REST API
+
+Prvo se prijavi i dobije se token:
+
+```
+POST /api/login
+{"email": "marko@plantaza.test", "password": "password123"}
+```
+
+Sa tim tokenom (u zaglavlju `Authorization: Bearer <token>`, uz `Accept: application/json`) mogu da se koriste rute za troškove. Dozvoljene su samo vlasniku.
+
+| Metoda | Ruta | Šta radi |
+|---|---|---|
+| GET | /api/expenses | vraća sve troškove |
+| GET | /api/expenses/{id} | vraća jedan trošak |
+| POST | /api/expenses | dodaje novi trošak |
+| PUT | /api/expenses/{id} | menja trošak |
+| DELETE | /api/expenses/{id} | briše trošak |
+
+Ako se pozove bez tokena, vraća se greška 401.
+
+## Licenca
+
+MIT, tekst licence je u fajlu LICENSE.
