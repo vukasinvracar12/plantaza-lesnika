@@ -5,6 +5,7 @@ use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\HarvestController;
 use App\Http\Controllers\ParcelController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SettlementController;
 use App\Http\Controllers\WorkLogController;
 use Illuminate\Support\Facades\Route;
 
@@ -26,6 +27,9 @@ Route::middleware('auth')->group(function () {
     Route::resource('expenses', ExpenseController::class);
     Route::resource('harvests', HarvestController::class);
     Route::resource('work-logs', WorkLogController::class);
+
+    Route::get('/settlement', [SettlementController::class, 'index'])->name('settlement.index');
+    Route::post('/settlement/confirm', [SettlementController::class, 'confirm'])->name('settlement.confirm');
 });
 
 require __DIR__.'/auth.php';
